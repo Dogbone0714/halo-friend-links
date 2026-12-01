@@ -1,0 +1,71 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: friend-links-universe-settings
+spec:
+  forms:
+    - group: basic
+      label: 基本設定
+      formSchema:
+        - $formkit: text
+          name: pageTitle
+          label: 頁面標題
+          value: "友站宇宙"
+        - $formkit: textarea
+          name: pageDescription
+          label: 頁面描述
+          value: "每一顆星都是一位朋友，每一條光線都是一個連結。"
+        - $formkit: textarea
+          name: siteAliases
+          label: 本站的其他網域
+          help: 檢查反向連結時，指向這些網域的連結也算「連到本站」。一行一個，例如舊網域。Halo「外部存取網址」的網域會自動包含。
+          value: ""
+    - group: submission
+      label: 自助提交
+      formSchema:
+        - $formkit: checkbox
+          name: enabled
+          label: 開放訪客提交友站
+          value: true
+        - $formkit: select
+          name: autoApprove
+          label: 審核方式
+          value: BACKLINK
+          options:
+            - label: 對方已放上本站連結時自動收錄，否則等待人工審核
+              value: BACKLINK
+            - label: 一律人工審核
+              value: NONE
+        - $formkit: checkbox
+          name: requireLinkPage
+          label: 必須填寫友鏈頁網址
+          help: 關閉時，外掛會從對方首頁自動探索友鏈頁。
+          value: false
+    - group: check
+      label: 反向連結檢查
+      formSchema:
+        - $formkit: number
+          name: intervalHours
+          label: 檢查間隔（小時）
+          value: 24
+          validation: "required|min:1|max:720"
+        - $formkit: number
+          name: timeoutSeconds
+          label: 單一頁面逾時（秒）
+          value: 10
+          validation: "required|min:3|max:60"
+        - $formkit: checkbox
+          name: showDiscovered
+          label: 在宇宙圖上顯示「發現的星球」
+          help: 多位朋友都連到、但還不是你友站的網站，會以小星點呈現。
+          value: true
+        - $formkit: number
+          name: discoveredMinShared
+          label: 至少幾位朋友共同連到才顯示
+          value: 2
+          validation: "required|min:1"
+        - $formkit: textarea
+          name: ignoredHosts
+          label: 不顯示為發現星球的網域
+          help: 一行一個。GitHub、Twitter 等常見平台已內建排除。
+          value: ""

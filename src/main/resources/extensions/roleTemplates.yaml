@@ -1,0 +1,52 @@
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: role-template-friend-links-universe-view
+  labels:
+    halo.run/role-template: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "友站宇宙"
+    rbac.authorization.halo.run/display-name: "友站查看"
+    rbac.authorization.halo.run/ui-permissions: |
+      ["plugin:friend-links-universe:view"]
+rules:
+  - apiGroups: [ "universe.friendlink.run" ]
+    resources: [ "friendlinks" ]
+    verbs: [ "get", "list" ]
+---
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: role-template-friend-links-universe-manage
+  labels:
+    halo.run/role-template: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "友站宇宙"
+    rbac.authorization.halo.run/display-name: "友站管理"
+    rbac.authorization.halo.run/ui-permissions: |
+      ["plugin:friend-links-universe:manage"]
+    rbac.authorization.halo.run/dependencies: |
+      ["role-template-friend-links-universe-view"]
+rules:
+  - apiGroups: [ "universe.friendlink.run" ]
+    resources: [ "friendlinks" ]
+    verbs: [ "*" ]
+  - apiGroups: [ "console.api.universe.friendlink.run" ]
+    resources: [ "friendlinks/check", "checks" ]
+    verbs: [ "create" ]
+---
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: role-template-friend-links-universe-anonymous
+  labels:
+    halo.run/role-template: "true"
+    halo.run/hidden: "true"
+    rbac.authorization.halo.run/aggregate-to-anonymous: "true"
+rules:
+  - apiGroups: [ "api.universe.friendlink.run" ]
+    resources: [ "friendlinks", "graph", "site" ]
+    verbs: [ "get", "list" ]
+  - apiGroups: [ "api.universe.friendlink.run" ]
+    resources: [ "submissions" ]
+    verbs: [ "create" ]

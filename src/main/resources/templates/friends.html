@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant" xmlns:th="https://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="${title + ' - ' + mySite.title}">友站宇宙</title>
+  <meta name="description" th:content="${pageDescription}" />
+  <link rel="stylesheet" th:href="@{/plugins/friend-links-universe/assets/static/universe.css}" />
+</head>
+<body class="fu-page">
+  <header class="fu-hero">
+    <a class="fu-back" th:href="@{/}" th:text="'← ' + ${mySite.title}">← 首頁</a>
+    <h1 th:text="${title}">友站宇宙</h1>
+    <p th:text="${pageDescription}"></p>
+  </header>
+
+  <main class="fu-main">
+    <section class="fu-card fu-universe-card">
+      <div
+        class="fu-universe"
+        data-friend-universe
+        th:attr="data-api=@{/apis/api.universe.friendlink.run/v1alpha1}"
+      ></div>
+    </section>
+
+    <section class="fu-section" id="friends">
+      <div class="fu-section-head">
+        <h2>所有友站</h2>
+        <div class="fu-filter" role="tablist" aria-label="篩選友站">
+          <button type="button" class="is-active" data-fu-filter="all">全部</button>
+          <button type="button" data-fu-filter="mutual">雙向互連</button>
+          <button type="button" data-fu-filter="oneway">尚未回連</button>
+        </div>
+      </div>
+
+      <p class="fu-empty" th:if="${groups.isEmpty()}">宇宙還很安靜，成為第一顆星吧！</p>
+
+      <div class="fu-group" th:each="group : ${groups}">
+        <h3 th:if="${groups.size() > 1}" th:text="${group.key}">分組</h3>
+        <ul class="fu-list">
+          <li
+            class="fu-friend"
+            th:each="link : ${group.value}"
+            th:attr="data-backlink=${link.backlink},data-name=${link.name}"
+          >
+            <a th:href="${link.url}" target="_blank" rel="noopener">
+              <span class="fu-avatar">
+                <img
+                  th:if="${link.logo != null}"
+                  th:src="${link.logo}"
+                  th:alt="${link.displayName}"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+                <span th:unless="${link.logo != null}" th:text="${#strings.substring(link.displayName, 0, 1)}">友</span>
+              </span>
+              <span class="fu-friend-body">
+                <span class="fu-friend-name" th:text="${link.displayName}">名稱</span>
+                <span class="fu-friend-desc" th:text="${link.description ?: link.host}">描述</span>
+              </span>
+              <span
+                class="fu-badge"
+                th:classappend="${'is-' + #strings.toLowerCase(link.backlink)}"
+                th:text="${link.backlink == 'FOUND' ? '⇄ 互連' : (link.backlink == 'MISSING' ? '→ 單向' : (link.backlink == 'UNREACHABLE' ? '無法連線' : '檢查中'))}"
+              >互連</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="fu-section fu-join" id="join">
+      <h2>加入這個宇宙</h2>
+      <div class="fu-join-grid">
+        <div class="fu-card">
+          <h3>1. 先把本站加到你的友鏈頁</h3>
+          <dl class="fu-siteinfo">
+            <dt>名稱</dt><dd><code th:text="${mySite.title}"></code></dd>
+            <dt>網址</dt><dd><code th:text="${mySite.url}"></code></dd>
+            <dt th:if="${mySite.logo != null}">頭像</dt>
+            <dd th:if="${mySite.logo != null}"><code th:text="${mySite.logo}"></code></dd>
+            <dt th:if="${mySite.description != null}">描述</dt>
+            <dd th:if="${mySite.description != null}"><code th:text="${mySite.description}"></code></dd>
+          </dl>
+          <button type="button" class="fu-button fu-button-ghost" data-fu-copy-site>複製本站資訊</button>
+          <p class="fu-hint">外掛會自動拜訪你的友鏈頁，偵測到本站連結後，你的星球就會和本站以「雙向光線」相連。</p>
+        </div>
+
+        <div class="fu-card" th:if="${submissionEnabled}">
+          <h3>2. 提交你的網站</h3>
+          <form class="fu-form" data-fu-submit novalidate>
+            <label>網站名稱 *<input name="displayName" required maxlength="64" /></label>
+            <label>網站網址 *<input name="url" type="url" required placeholder="https://" /></label>
+            <label>頭像 / Logo<input name="logo" type="url" placeholder="https://" /></label>
+            <label>
+              <span th:text="${linkPageRequired ? '友鏈頁網址 *' : '友鏈頁網址（選填，留空會自動尋找）'}">友鏈頁網址</span>
+              <input name="linkPageUrl" type="url" placeholder="https://" th:required="${linkPageRequired}" />
+            </label>
+            <label class="fu-span">網站描述<input name="description" maxlength="300" /></label>
+            <label>聯絡信箱（不公開）<input name="email" type="email" /></label>
+            <label>想說的話<input name="message" maxlength="500" /></label>
+            <label class="fu-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+            <div class="fu-span fu-form-actions">
+              <button type="submit" class="fu-button">送出申請</button>
+              <p class="fu-form-result" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+        <div class="fu-card" th:unless="${submissionEnabled}">
+          <h3>2. 聯絡站長</h3>
+          <p>目前沒有開放自助提交，歡迎透過留言或信箱和我交換連結。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fu-footer">
+    <span>Powered by Halo · 友站宇宙</span>
+  </footer>
+
+  <script th:src="@{/plugins/friend-links-universe/assets/static/universe.js}" defer></script>
+  <script defer th:src="@{/plugins/friend-links-universe/assets/static/friends-page.js}"></script>
+</body>
+</html>

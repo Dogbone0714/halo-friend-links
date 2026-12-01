@@ -1,0 +1,21 @@
+apiVersion: plugin.halo.run/v1alpha1
+kind: Plugin
+metadata:
+  name: friend-links-universe
+spec:
+  enabled: true
+  requires: ">=2.21.0"
+  author:
+    name: dogbone0714
+    website: https://github.com/dogbone0714
+  logo: logo.svg
+  settingName: friend-links-universe-settings
+  configMapName: friend-links-universe-configmap
+  homepage: https://github.com/dogbone0714/halo-friend-links#readme
+  repo: https://github.com/dogbone0714/halo-friend-links
+  issues: https://github.com/dogbone0714/halo-friend-links/issues
+  displayName: "友站宇宙"
+  description: "讓朋友自助提交友站連結、自動偵測雙向反向連結，並把所有友站繪製成一張宇宙網絡圖。"
+  license:
+    - name: "GPL-3.0"
+      url: "https://github.com/dogbone0714/halo-friend-links/blob/main/LICENSE"
