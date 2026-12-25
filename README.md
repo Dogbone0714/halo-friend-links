@@ -143,6 +143,16 @@ Reconciler：新增、網址變更或超過檢查間隔時重新檢查，再排�
 
 後台 UI 位於 `ui/`（Vue 3 + `@halo-dev/components`），前台頁面與網絡圖是 `src/main/resources/templates/` 與 `src/main/resources/static/` 中零依賴的原生 JS。
 
+### 發布新版
+
+推送版本標籤後，GitHub Actions 會自動建置、測試，並把 JAR 發布到 Releases：
+
+```bash
+git tag v1.0.1 && git push origin v1.0.1
+```
+
+外掛版本號取自標籤，不用修改 `gradle.properties`。帶有後綴的標籤（例如 `v1.1.0-beta.1`）會標示為預先發布版。也可以直接在 GitHub 網頁建立 Release，JAR 會在建置完成後自動附上。
+
 ## 授權
 
 [GPL-3.0](LICENSE)
