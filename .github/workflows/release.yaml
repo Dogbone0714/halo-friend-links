@@ -1,0 +1,59 @@
+name: Release
+
+# 推送 v1.2.3 或 v1.2.3-beta.1 這類標籤時，自動建置並發布到 GitHub Releases。
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve version from tag
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::標籤 $GITHUB_REF_NAME 格式不符，請使用 v1.2.3 或 v1.2.3-beta.1"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build and test
+        run: ./gradlew build -Pversion="$VERSION"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+      - name: Publish release
+        run: |
+          jar="halo-friend-links-$VERSION.jar"
+          # 從網頁建立 Release 也會推送標籤：此時沿用既有的 Release，只補上缺少的 JAR
+          if assets=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' 2>/dev/null); then
+            if grep -Fxq "$jar" <<< "$assets"; then
+              echo "::notice::$jar 已存在，不覆蓋"
+            else
+              gh release upload "$GITHUB_REF_NAME" "build/libs/$jar"
+            fi
+            exit 0
+          fi
+          args=(--verify-tag --title "友站宇宙 $VERSION" --generate-notes)
+          if [[ "$VERSION" == *-* ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" "build/libs/$jar" "${args[@]}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
